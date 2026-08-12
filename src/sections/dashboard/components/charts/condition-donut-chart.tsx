@@ -76,7 +76,6 @@ export function ConditionDonutChart({ stats }: { stats: StatsOverview }) {
           </PieChart>
         </ResponsiveContainer>
 
-        {}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-semibold tracking-tight">
             {formatNumber(total)}
@@ -85,7 +84,6 @@ export function ConditionDonutChart({ stats }: { stats: StatsOverview }) {
         </div>
       </div>
 
-      {}
       <ChartLegend items={legend} />
     </div>
   );

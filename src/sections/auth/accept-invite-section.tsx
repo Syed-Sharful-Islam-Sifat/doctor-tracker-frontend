@@ -82,7 +82,6 @@ export function AcceptInviteSection() {
           />
         </FormField>
 
-        {}
         <ul className="space-y-1" aria-live="polite">
           {PASSWORD_REQUIREMENTS.map((requirement) => {
             const met = requirement.test(password ?? "");

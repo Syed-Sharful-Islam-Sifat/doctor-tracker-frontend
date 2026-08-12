@@ -40,7 +40,6 @@ export function PatientsFilters() {
         className="sm:w-36"
       />
 
-      {}
       <div className="w-full sm:w-56">
         <DoctorCombobox
           value={doctorId}

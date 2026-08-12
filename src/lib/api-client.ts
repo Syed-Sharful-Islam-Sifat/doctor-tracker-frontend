@@ -7,6 +7,8 @@ const NO_REFRESH_PATHS = ["/auth/login", "/auth/refresh", "/auth/accept-invite",
 
 const PUBLIC_ROUTES = ["/login", "/accept-invite"];
 
+const REQUEST_TIMEOUT_MS = 60_000;
+
 export class ApiError extends Error {
   readonly code: string;
   readonly status: number;
@@ -61,6 +63,7 @@ function refreshSession(): Promise<boolean> {
     refreshInFlight = fetch(buildUrl("/auth/refresh"), {
       method: "POST",
       credentials: "include",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: { "Content-Type": "application/json" },
     })
       .then((response) => response.ok)
@@ -102,19 +105,39 @@ async function parseEnvelope<T>(response: Response): Promise<ApiResult<T>> {
   return { data: success.data, meta: success.meta };
 }
 
+function toTransportError(error: unknown): ApiError {
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return new ApiError(
+      "The server did not respond in time. It may be starting up after a period of inactivity.",
+      "TIMEOUT",
+      0,
+    );
+  }
+  return new ApiError(
+    "Could not reach the server. Check your connection and try again.",
+    "NETWORK_ERROR",
+    0,
+  );
+}
+
 async function send(path: string, options: RequestOptions): Promise<Response> {
-  const { body, query, skipAuthRedirect: _skip, headers, ...rest } = options;
+  const { body, query, skipAuthRedirect: _skip, headers, signal, ...rest } = options;
   void _skip;
 
-  return fetch(buildUrl(path, query), {
-    ...rest,
-    credentials: "include",
-    headers: {
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-      ...headers,
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  try {
+    return await fetch(buildUrl(path, query), {
+      ...rest,
+      signal: signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      credentials: "include",
+      headers: {
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    throw toTransportError(error);
+  }
 }
 
 export async function apiRequest<T>(

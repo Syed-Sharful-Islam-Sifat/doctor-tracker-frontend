@@ -35,7 +35,6 @@ export function GenderSplit({ stats }: { stats: StatsOverview }) {
     <div className="space-y-4">
       <p className="text-3xl font-semibold tracking-tight">{formatNumber(total)}</p>
 
-      {}
       <div
         className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full"
         role="img"

@@ -153,7 +153,6 @@ function DoctorForm({ doctor, onDone }: { doctor?: Doctor | null; onDone: () => 
           aria-invalid={Boolean(errors.hospital)}
           {...register("hospital")}
         />
-        {}
         <datalist id="hospital-suggestions">
           {meta?.hospitals?.map((hospital) => <option key={hospital} value={hospital} />)}
         </datalist>

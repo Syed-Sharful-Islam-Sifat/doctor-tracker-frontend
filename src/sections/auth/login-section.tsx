@@ -12,12 +12,14 @@ import { Input } from "@/components/ui/input";
 import { useCurrentUser, useLogin } from "@/features/auth/hooks";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
 import { errorMessage } from "@/lib/api-client";
+import { useSlowRequest } from "@/lib/hooks/use-slow-request";
 import { AuthCard } from "@/sections/auth/components/auth-card";
 
 export function LoginSection() {
   const router = useRouter();
   const { data: user } = useCurrentUser();
   const login = useLogin();
+  const signingInSlowly = useSlowRequest(login.isPending);
 
   useEffect(() => {
     if (user) router.replace("/dashboard");
@@ -43,7 +45,6 @@ export function LoginSection() {
         className="space-y-4"
         noValidate
       >
-        {}
         {login.isError ? (
           <div
             role="alert"
@@ -84,6 +85,13 @@ export function LoginSection() {
         <Button type="submit" className="w-full" loading={login.isPending}>
           {login.isPending ? "Signing in…" : "Sign in"}
         </Button>
+
+        {signingInSlowly ? (
+          <p className="text-center text-xs text-muted-foreground" aria-live="polite">
+            The server is starting up after a period of inactivity. This can take up to a
+            minute.
+          </p>
+        ) : null}
       </form>
     </AuthCard>
   );
